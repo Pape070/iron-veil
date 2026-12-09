@@ -41,11 +41,11 @@ be tested immediately.
 The whole balance and content layer is plain C# with **no Unity dependency**, so it runs in the editor
 *and* from the command line:
 
-- In Unity: **Window ▸ General ▸ Test Runner ▸ EditMode ▸ Run All** (93 tests).
+- In Unity: **Window ▸ General ▸ Test Runner ▸ EditMode ▸ Run All** (96 tests).
 - Without Unity, using the .NET SDK:
 
 ```bash
-dotnet test tools/RulesTests/IronVeil.RulesTests.csproj   # 93 rules + content tests
+dotnet test tools/RulesTests/IronVeil.RulesTests.csproj   # 96 rules + content tests
 dotnet run --project tools/BalanceReport/BalanceReport.csproj   # pacing table
 dotnet run --project tools/SyntaxCheck/SyntaxCheck.csproj .     # Roslyn syntax check over every script
 ```
@@ -54,7 +54,7 @@ dotnet run --project tools/SyntaxCheck/SyntaxCheck.csproj .     # Roslyn syntax 
 
 ## What is in the box
 
-- **Twelve chapters**, ~2 hours each (~24 hours total), each with its own location, comic page, arena,
+- **Twelve chapters** of 105-145 minutes each (**25 hours** of main path), each with its own location, comic page, arena,
   savepoints, checkpoints, side quests and a chapter boss with three phases.
 - **36 bosses** (12 chapter bosses + 24 mini-bosses) and **19 enemy archetypes** across 15 behaviour
   classes, all scaled by chapter and difficulty.
@@ -87,7 +87,7 @@ tools/                               .NET projects: rules tests, balance report,
 docs/                                design, story, controls, boss and architecture documents
 ```
 
-Documents: [Design](docs/Design.md) · [Story](docs/Story.md) · [Bosses](docs/Bosses.md) ·
+Documents: [Roadmap](docs/Roadmap.md) · [Design](docs/Design.md) · [Story](docs/Story.md) · [Bosses](docs/Bosses.md) ·
 [Controls](docs/Controls.md) · [Architecture](docs/Architecture.md).
 
 ## Verification status
@@ -100,6 +100,8 @@ Verified in this repository (no Unity editor available here):
 - Every C# file in the repository parses cleanly under Roslyn (51 files, 0 syntax errors).
 - `tools/inputmap/generate_inputactions.py` regenerates `GameInput.inputactions` with deterministic
   GUIDs and self-checks for duplicate ids and dangling action references.
+
+The three drop tests added afterwards (see [Roadmap](docs/Roadmap.md)) have not been run yet.
 
 Not verifiable here, and therefore **unverified**: opening the project in the Unity editor, Play mode
 behaviour, input rebinding in a real player, and rendering. The editor menus above exist so the first

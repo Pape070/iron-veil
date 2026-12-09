@@ -270,5 +270,23 @@ namespace IronVeil.Rules
             chance += MathLite.Clamp01(luck / 400f) * 0.15f;
             return chance >= 1f;
         }
+
+        /// <summary>
+        /// Weapon drops the given character can use. Bosses drop one exclusive weapon per
+        /// character, so the other character's weapon is skipped instead of granted.
+        /// </summary>
+        public static List<WeaponDefinition> UsableWeaponDrops(BossDefinition boss, CampaignContent content, CharacterId character)
+        {
+            List<WeaponDefinition> result = new List<WeaponDefinition>();
+            if (boss == null || boss.WeaponDrops == null || content == null) return result;
+            for (int i = 0; i < boss.WeaponDrops.Count; i++)
+            {
+                WeaponDefinition weapon = content.Weapon(boss.WeaponDrops[i]);
+                if (weapon == null) continue;
+                if (weapon.ExclusiveTo != CharacterId.None && weapon.ExclusiveTo != character) continue;
+                result.Add(weapon);
+            }
+            return result;
+        }
     }
 }

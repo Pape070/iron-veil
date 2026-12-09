@@ -1084,18 +1084,8 @@ namespace IronVeil
             Quests?.Report(ObjectiveType.DefeatBoss, definition.Id, 1);
             Story?.Grant("boss_" + definition.Id);
 
-            for (int i = 0; i < definition.UpgradeDrops.Count; i++)
-            {
-                Progression?.GrantWeapon(definition.UpgradeDrops[i]);
-                WeaponDefinition weapon = Content?.Weapon(definition.UpgradeDrops[i]);
-                if (weapon != null) Screens?.ShowMessage("Weapon acquired", weapon.DisplayName + " - " + weapon.Description);
-            }
-            for (int i = 0; i < definition.WeaponDrops.Count; i++)
-            {
-                Progression?.GrantWeapon(definition.WeaponDrops[i]);
-                WeaponDefinition weapon = Content?.Weapon(definition.WeaponDrops[i]);
-                if (weapon != null) Screens?.ShowMessage("Weapon acquired", weapon.DisplayName + " - " + weapon.Description);
-            }
+            GrantUpgradeDrops(definition);
+            GrantWeaponDrops(definition);
 
             _player?.RefreshStats();
             _boss = null;
@@ -1116,6 +1106,40 @@ namespace IronVeil
 
             Saves?.SaveAutosave("boss_clear");
             CompleteBeat();
+        }
+
+        /// <summary>Upgrade drops are gear or perks; they were previously granted as weapons and lost.</summary>
+        private void GrantUpgradeDrops(BossDefinition definition)
+        {
+            for (int i = 0; i < definition.UpgradeDrops.Count; i++)
+            {
+                string id = definition.UpgradeDrops[i];
+                GearDefinition gear = Content?.Gear(id);
+                if (gear != null)
+                {
+                    Progression?.GrantGear(id);
+                    Screens?.ShowMessage("Gear acquired", gear.DisplayName + " - " + gear.Description);
+                    continue;
+                }
+
+                PerkDefinition perk = Content?.Perk(id);
+                if (perk != null)
+                {
+                    Progression?.GrantPerk(id);
+                    Screens?.ShowMessage("Perk unlocked", perk.DisplayName + " - " + perk.Description);
+                }
+            }
+        }
+
+        private void GrantWeaponDrops(BossDefinition definition)
+        {
+            CharacterId character = Progression?.Character?.Id ?? CharacterId.Kade;
+            List<WeaponDefinition> weapons = LootRules.UsableWeaponDrops(definition, Content, character);
+            for (int i = 0; i < weapons.Count; i++)
+            {
+                Progression?.GrantWeapon(weapons[i].Id);
+                Screens?.ShowMessage("Weapon acquired", weapons[i].DisplayName + " - " + weapons[i].Description);
+            }
         }
 
         private void HandlePlayerDied(PlayerActor player)

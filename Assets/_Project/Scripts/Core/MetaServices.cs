@@ -389,6 +389,13 @@ namespace IronVeil
             _dirty = true;
         }
 
+        public void GrantPerk(string perkId)
+        {
+            if (Save == null || string.IsNullOrEmpty(perkId)) return;
+            Save.UnlockPerk(perkId);
+            _dirty = true;
+        }
+
         public float FlaskHealAmount()
         {
             if (Save == null) return 40f;

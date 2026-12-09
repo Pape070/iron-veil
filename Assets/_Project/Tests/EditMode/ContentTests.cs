@@ -743,5 +743,45 @@ namespace IronVeil.Tests
             Assert.Greater(AbilityMath.Damage(kade.SecondaryAbility, powered), AbilityMath.Damage(kade.SecondaryAbility, baseStats));
             Assert.Less(AbilityMath.Cooldown(kade.SecondaryAbility, powered), AbilityMath.Cooldown(kade.SecondaryAbility, baseStats));
         }
+
+        [Test]
+        public void WeaponDropsOnlyGrantTheChosenCharactersWeapons()
+        {
+            BossDefinition rangefinder = _content.Boss("mb_rangefinder");
+            List<WeaponDefinition> kade = LootRules.UsableWeaponDrops(rangefinder, _content, CharacterId.Kade);
+            List<WeaponDefinition> vera = LootRules.UsableWeaponDrops(rangefinder, _content, CharacterId.Vera);
+
+            Assert.AreEqual(1, kade.Count);
+            Assert.AreEqual("w_breach", kade[0].Id);
+            Assert.AreEqual(1, vera.Count);
+            Assert.AreEqual("w_stiletto", vera[0].Id);
+        }
+
+        [Test]
+        public void EveryBossWithWeaponDropsRewardsBothCharacters()
+        {
+            for (int i = 0; i < _content.Bosses.Count; i++)
+            {
+                BossDefinition boss = _content.Bosses[i];
+                if (boss.WeaponDrops == null || boss.WeaponDrops.Count == 0) continue;
+                Assert.IsNotEmpty(LootRules.UsableWeaponDrops(boss, _content, CharacterId.Kade), boss.Id + " drops nothing Kade can use");
+                Assert.IsNotEmpty(LootRules.UsableWeaponDrops(boss, _content, CharacterId.Vera), boss.Id + " drops nothing Vera can use");
+            }
+        }
+
+        [Test]
+        public void MiniBossUpgradeDropsAreGearOrPerksNotWeapons()
+        {
+            for (int i = 0; i < _content.Bosses.Count; i++)
+            {
+                BossDefinition boss = _content.Bosses[i];
+                for (int u = 0; u < boss.UpgradeDrops.Count; u++)
+                {
+                    string id = boss.UpgradeDrops[u];
+                    Assert.IsNull(_content.Weapon(id), boss.Id + " lists weapon '" + id + "' as an upgrade drop");
+                    Assert.IsTrue(_content.Gear(id) != null || _content.Perk(id) != null, boss.Id + " upgrade '" + id + "' is not gear or a perk");
+                }
+            }
+        }
     }
 }
